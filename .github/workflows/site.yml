@@ -57,11 +57,11 @@ jobs:
   build:
     runs-on: ${{ inputs.runs-on }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           path: ${{ github.event.repository.name }}
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: rjbs/semiotic-imprint
           ref: main
@@ -77,7 +77,7 @@ jobs:
             git clone --depth 1 "https://github.com/$repo" "$path"
           done
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.x'
 
@@ -85,18 +85,21 @@ jobs:
         run: pip install -r semiotic-imprint/requirements.txt
 
       - if: inputs.go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           go-version-file: ${{ github.event.repository.name }}/go.mod
+          # The site is checked out below the workspace, where setup-go
+          # doesn't look for the file that keys its cache.
+          cache-dependency-path: ${{ github.event.repository.name }}/go.sum
 
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
 
       - name: Build the site
         run: >-
           semiotic-imprint/bin/build-site
           "${{ github.event.repository.name }}/${{ inputs.site-dir }}" native
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: ${{ github.event.repository.name }}/${{ inputs.site-dir }}/site
 
@@ -107,5 +110,5 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@v5
         id: deployment

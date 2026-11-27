@@ -2,5 +2,6 @@
 # A site is added here when it is converted to use imprint, and not before.
 rjbs/gizmo
 rjbs/jiggle
+rjbs/juke
 rjbs/loose-threads
 rjbs/taskmaster

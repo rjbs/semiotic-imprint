@@ -1,0 +1,75 @@
+#!/bin/sh
+# Builds or serves one Semiotic Systems site.
+#
+#   build-site SITE_DIR            # builds into SITE_DIR/site/, in Docker
+#   build-site SITE_DIR serve      # serves at http://localhost:8000, in Docker
+#   build-site SITE_DIR native     # builds with the zensical on the PATH
+#
+# SITE_DIR is the directory holding the site's mkdocs.yml, like doc/web in
+# the site's repository.  The repository must be checked out beside this
+# one, semiotic-imprint, because the site's mkdocs.yml finds the base config
+# it inherits at ../../../semiotic-imprint, or the like.  That is how they
+# sit on a workstation, and the site workflow checks them out the same way.
+#
+# Before building, this runs SITE_DIR/prepare if there is one, to write any
+# generated pages, and copies in imprint.css.  While serving, a change to
+# what prepare reads shows up only after running prepare again.
+#
+# The native mode is for the site workflow, which installs Zensical itself
+# from requirements.txt.  The others run Zensical in Docker, so that nothing
+# need be installed but Docker and whatever prepare needs.  Both get the
+# version from requirements.txt, so that it is given in one place.
+set -e
+
+if [ $# -lt 1 ] || [ $# -gt 2 ]; then
+  echo "usage: build-site SITE_DIR [build|serve|native]" >&2
+  exit 2
+fi
+
+imprint=$(cd "$(dirname "$0")/.." && pwd -P)
+site=$(cd "$1" && pwd -P)
+mode=${2:-build}
+
+repo=$(cd "$site" && git rev-parse --show-toplevel)
+repo=$(cd "$repo" && pwd -P)
+
+if [ "$(dirname "$repo")" != "$(dirname "$imprint")" ]; then
+  echo "build-site: $repo is not beside $imprint" >&2
+  exit 1
+fi
+
+if [ -x "$site/prepare" ]; then
+  "$site/prepare"
+fi
+
+cp "$imprint/css/imprint.css" "$site/docs/imprint.css"
+
+version=$(sed -n 's/^zensical==//p' "$imprint/requirements.txt")
+image="zensical/zensical:$version"
+
+# In Docker, the repository and this one are mounted side by side under
+# /w, as they are on the host, so that the relative path to the base config
+# is the same inside and out.
+name=$(basename "$repo")
+inside="/w/$name${site#"$repo"}"
+
+case "$mode" in
+  build)
+    exec docker run --rm \
+      -v "$repo:/w/$name" -v "$imprint:/w/semiotic-imprint" -w "$inside" "$image" \
+      build --clean --strict
+    ;;
+  serve)
+    exec docker run --rm -it -p 8000:8000 \
+      -v "$repo:/w/$name" -v "$imprint:/w/semiotic-imprint" -w "$inside" "$image" \
+      serve --dev-addr 0.0.0.0:8000
+    ;;
+  native)
+    cd "$site"
+    exec zensical build --clean --strict
+    ;;
+  *)
+    echo "usage: build-site SITE_DIR [build|serve|native]" >&2
+    exit 2
+    ;;
+esac

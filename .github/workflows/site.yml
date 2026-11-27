@@ -1,0 +1,111 @@
+# Builds a Semiotic Systems site and deploys it to GitHub Pages.  A site's
+# own workflow says when to build, and calls this one to do it:
+#
+#   on:
+#     push:
+#       branches: [main]
+#       paths: [...]
+#     workflow_dispatch:
+#
+#   permissions:
+#     contents: read
+#     pages: write
+#     id-token: write
+#
+#   concurrency:
+#     group: pages
+#     cancel-in-progress: false
+#
+#   jobs:
+#     site:
+#       uses: rjbs/semiotic-imprint/.github/workflows/site.yml@main
+#       with:
+#         go: true
+#
+# The site's repository, this one, and any siblings are checked out side by
+# side, as on a workstation, so that a path from one to another, like the
+# one from a site's mkdocs.yml to the base config, is the same in both
+# places.  The workflow_dispatch trigger is what lets bin/rebuild-all
+# rebuild the site.
+
+name: Build and deploy a site
+
+on:
+  workflow_call:
+    inputs:
+      site-dir:
+        description: The directory, in the site's repository, of its mkdocs.yml.
+        type: string
+        default: doc/web
+      runs-on:
+        description: The runner to build on, for a site whose prepare needs one.
+        type: string
+        default: ubuntu-latest
+      go:
+        description: Whether to set up Go, at the version in the site's go.mod.
+        type: boolean
+        default: false
+      siblings:
+        description: >-
+          Other repositories prepare needs beside the site's, one to a line,
+          each as its name and the path to check it out at, like
+          "rjbs/jinx Jinx".
+        type: string
+        default: ''
+
+jobs:
+  build:
+    runs-on: ${{ inputs.runs-on }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ${{ github.event.repository.name }}
+
+      - uses: actions/checkout@v4
+        with:
+          repository: rjbs/semiotic-imprint
+          ref: main
+          path: semiotic-imprint
+
+      - name: Check out the siblings
+        if: inputs.siblings != ''
+        env:
+          SIBLINGS: ${{ inputs.siblings }}
+        run: |
+          echo "$SIBLINGS" | while read -r repo path; do
+            [ -n "$repo" ] || continue
+            git clone --depth 1 "https://github.com/$repo" "$path"
+          done
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Install Zensical
+        run: pip install -r semiotic-imprint/requirements.txt
+
+      - if: inputs.go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: ${{ github.event.repository.name }}/go.mod
+
+      - uses: actions/configure-pages@v5
+
+      - name: Build the site
+        run: >-
+          semiotic-imprint/bin/build-site
+          "${{ github.event.repository.name }}/${{ inputs.site-dir }}" native
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ github.event.repository.name }}/${{ inputs.site-dir }}/site
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment

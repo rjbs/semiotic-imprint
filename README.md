@@ -19,6 +19,8 @@ What is here:
 - `bin/rebuild-all` rebuilds the sites listed in `sites.txt`.
 - `requirements.txt` gives the version of Zensical, for every site, in CI
   and in Docker.
+- `STYLE.md` is how the sites are written.  Each site's project imports it
+  into its CLAUDE.md, with a line reading `@../semiotic-imprint/STYLE.md`.
 
 ## What is shared, and what isn't
 
@@ -50,6 +52,10 @@ holds its own style rules, and must exist even if it has none.  Its
 #!/bin/sh
 exec "$(dirname "$0")/../../../semiotic-imprint/bin/build-site" "$(dirname "$0")" "$@"
 ```
+
+Its project's CLAUDE.md imports `STYLE.md`, as above.  Claude Code asks,
+once for each project, whether to allow an import from outside it; if that
+is declined, the import is quietly ignored from then on.
 
 Its `.gitignore` leaves out `docs/imprint.css`, which `build-site` copies
 in, and `site/`.  Its workflow, `.github/workflows/pages.yml`, says when to

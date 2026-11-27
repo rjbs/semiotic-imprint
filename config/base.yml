@@ -39,6 +39,9 @@ markdown_extensions:
   - pymdownx.highlight:
       anchor_linenums: true
   - pymdownx.inlinehilite
+  # Curls quotes and makes dashes and ellipses in prose, but not in code.
+  # build-site straightens the quotes again in the search index.
+  - smarty
   - pymdownx.superfences:
       custom_fences:
         - name: mermaid

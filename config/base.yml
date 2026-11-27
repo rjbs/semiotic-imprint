@@ -1,0 +1,46 @@
+# The settings every Semiotic Systems site shares.  A site's mkdocs.yml
+# inherits this file, or sectioned.yml, which inherits it, with
+#
+#   INHERIT: ../../../semiotic-imprint/config/base.yml
+#
+# A site may add to or change a mapping here, like theme, and the two are
+# merged.  A list, like features or markdown_extensions, is replaced
+# whole by a site that gives it, without complaint, so a site must not give
+# one of these.  A list that some site needs changed is changed here, for
+# all of them, or the site is not yet one that shares it.
+#
+# The palette is also a list, and is the one a site gives: it is where the
+# site's color is, so the whole palette is in each site's own mkdocs.yml.
+
+use_directory_urls: true
+
+theme:
+  name: material
+  features:
+    - content.code.copy
+    - navigation.footer
+    - navigation.top
+    - toc.follow
+
+# imprint.css is copied into the site's docs by build-site.  extra.css is
+# the site's own, and must exist, even if it has nothing in it but a comment.
+extra_css:
+  - imprint.css
+  - extra.css
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format

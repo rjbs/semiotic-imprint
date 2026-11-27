@@ -1,0 +1,15 @@
+# The settings of a site in sections, like a manual beside a booklet, each
+# under a tab of its own.  This is base.yml, with two more features.  The
+# list of features is given whole, because a list is replaced, not merged,
+# so a feature added to base.yml must be added here too.
+
+INHERIT: base.yml
+
+theme:
+  features:
+    - content.code.copy
+    - navigation.footer
+    - navigation.indexes
+    - navigation.tabs
+    - navigation.top
+    - toc.follow

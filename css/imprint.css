@@ -1,0 +1,38 @@
+/* The rules every Semiotic Systems site shares.  build-site copies this file
+   into the site's docs, and base.yml lists it before the site's own
+   extra.css, so a site's rule can override one of these. */
+
+/* Zensical's modern look leaves the header the color of the page.  Ours
+   takes the primary color, which is also what tells each site apart from
+   its siblings. */
+.md-header {
+  color: var(--md-primary-bg-color);
+  background-color: var(--md-primary-fg-color);
+}
+
+/* The search button draws its text, icon, fill, and key hint from the page's
+   colors, which would be dark on dark here.  Redefining those for the
+   button alone is less to keep up than restyling each part. */
+.md-header .md-search__button {
+  --md-default-fg-color: var(--md-primary-bg-color);
+  --md-default-fg-color--lightest: #ffffff26;
+  --md-default-fg-color--lighter: #ffffff4d;
+  --md-default-bg-color--light: #ffffff33;
+}
+
+/* In the dark scheme the theme makes the title white, as it does every
+   heading, which suits its own header but not one in a light primary color
+   such as amber. */
+.md-header .md-header__title,
+.md-header .md-header__button {
+  color: inherit;
+}
+
+/* For a generated manual's index of names.  Material lets code break
+   anywhere, so that it never overflows, and in the index's tables the
+   summaries squeeze the column of names until they break mid-word.  The
+   longest names are short enough to keep whole. */
+.manual-index td:first-child code {
+  white-space: nowrap;
+  word-break: normal;
+}

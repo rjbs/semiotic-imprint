@@ -1,0 +1,103 @@
+#!/usr/bin/env perl
+use v5.36;
+
+# Rebuilds every site listed in sites.txt, or those named, and waits for
+# each build to finish, so that a change to imprint is seen to work on every
+# site in the same sitting as it is pushed.
+#
+#   bin/rebuild-all               # every site in sites.txt
+#   bin/rebuild-all rjbs/gizmo    # just these
+#
+# The sites build from imprint's main on GitHub, not from this checkout, so
+# this refuses to run if this checkout has changes that are not on main
+# there.  Each site's workflow must have a workflow_dispatch trigger.
+#
+# This needs gh, logged in to an account that can run the sites' workflows.
+
+use FindBin qw($Bin);
+use POSIX qw(strftime);
+
+my $IMPRINT = "$Bin/..";
+my $WORKFLOW = 'pages.yml';
+
+sub run_gh (@args) {
+  open my $fh, '-|', 'gh', @args or die "can't run gh: $!";
+  my $out = do { local $/; <$fh> };
+  close $fh or die "gh @args failed\n";
+  return $out;
+}
+
+sub check_pushed () {
+  my $dirty = `git -C $IMPRINT status --porcelain`;
+  die "imprint has uncommitted changes; commit and push them first\n"
+    if length $dirty;
+
+  system('git', '-C', $IMPRINT, 'fetch', '--quiet') == 0
+    or die "can't fetch imprint's remote\n";
+
+  chomp(my $head = `git -C $IMPRINT rev-parse HEAD`);
+  chomp(my $main = `git -C $IMPRINT rev-parse '\@{upstream}'`);
+  die "imprint's HEAD is not its upstream main; push it first\n"
+    unless $head eq $main;
+}
+
+sub sites_from_file () {
+  open my $fh, '<', "$IMPRINT/sites.txt" or die "can't read sites.txt: $!";
+  return grep { length && !/^#/ } map { s/\s+\z//r } <$fh>;
+}
+
+# A dispatched run doesn't say what its id is, so the run is found as the
+# newest one made by workflow_dispatch since just before it was asked for.
+sub find_run ($site, $since) {
+  for (1 .. 30) {
+    my $out = run_gh(
+      'run', 'list', '-R', $site, '--workflow', $WORKFLOW,
+      '--event', 'workflow_dispatch', '--limit', '1',
+      '--json', 'databaseId,createdAt',
+      '--jq', '.[] | "\(.databaseId) \(.createdAt)"',
+    );
+    my ($id, $created) = split /\s+/, $out;
+    return $id if $id && $created ge $since;
+    sleep 2;
+  }
+  return;
+}
+
+check_pushed();
+
+my @sites = @ARGV ? @ARGV : sites_from_file();
+die "no sites to rebuild\n" unless @sites;
+
+# Clocks differ, so the search for each run begins a little before now.
+my $since = strftime('%Y-%m-%dT%H:%M:%SZ', gmtime(time - 10));
+
+my %run;
+for my $site (@sites) {
+  run_gh('workflow', 'run', $WORKFLOW, '-R', $site, '--ref', 'main');
+  say "asked $site to rebuild";
+}
+
+for my $site (@sites) {
+  $run{$site} = find_run($site, $since)
+    // warn "couldn't find the run for $site\n";
+}
+
+my %ok;
+for my $site (grep { $run{$_} } @sites) {
+  say "watching $site";
+  $ok{$site} = system(
+    'gh', 'run', 'watch', $run{$site}, '-R', $site,
+    '--exit-status', '--compact', '--interval', '10',
+  ) == 0;
+}
+
+say "";
+for my $site (@sites) {
+  my $status = !$run{$site} ? 'not found'
+             : $ok{$site}   ? 'ok'
+             :                'FAILED';
+  my $url = $run{$site} ? "https://github.com/$site/actions/runs/$run{$site}" : '';
+  printf "%-24s %-9s %s\n", $site, $status, $url;
+}
+
+exit((grep { !$ok{$_} } @sites) ? 1 : 0);

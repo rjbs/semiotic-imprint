@@ -1,0 +1,3 @@
+# The repositories whose sites are built with imprint, for bin/rebuild-all.
+# A site is added here when it is converted to use imprint, and not before.
+rjbs/gizmo

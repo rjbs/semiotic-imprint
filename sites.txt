@@ -5,4 +5,5 @@ rjbs/jinx
 rjbs/jiggle
 rjbs/juke
 rjbs/loose-threads
+rjbs/nerfjournal
 rjbs/taskmaster

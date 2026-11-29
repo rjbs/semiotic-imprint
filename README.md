@@ -16,7 +16,7 @@ What is here:
 - `bin/build-site` builds or serves a site, locally in Docker or in CI.
 - `.github/workflows/site.yml` is the workflow that builds and deploys a
   site, called by the site's own workflow.
-- `bin/rebuild-all` rebuilds the sites listed in `sites.txt`.
+- `bin/github-rebuild` rebuilds the sites listed in `sites.txt` on GitHub.
 - `requirements.txt` gives the version of Zensical, for every site, in CI
   and in Docker.
 - `STYLE.md` is how the sites are written.  Each site's project imports it
@@ -74,7 +74,7 @@ sitting:
 
 1. Try it on a site or two locally, with their `build.sh`.
 2. Push it to `main`.
-3. Run `bin/rebuild-all`, which rebuilds every site and waits for each.
+3. Run `bin/github-rebuild`, which rebuilds every site and waits for each.
 4. If a site fails, fix it or revert the change before stopping.  A failed
    build doesn't touch the live site, but the next push to that site's
    repository will fail too, and whoever makes it won't know why.

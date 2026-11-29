@@ -5,8 +5,8 @@ use v5.36;
 # each build to finish, so that a change to imprint is seen to work on every
 # site in the same sitting as it is pushed.
 #
-#   bin/rebuild-all               # every site in sites.txt
-#   bin/rebuild-all rjbs/gizmo    # just these
+#   bin/github-rebuild              # every site in sites.txt
+#   bin/github-rebuild rjbs/gizmo   # just these
 #
 # The sites build from imprint's main on GitHub, not from this checkout, so
 # this refuses to run if this checkout has changes that are not on main

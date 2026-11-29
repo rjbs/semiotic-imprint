@@ -25,7 +25,7 @@
 # The site's repository, this one, and any siblings are checked out side by
 # side, as on a workstation, so that a path from one to another, like the
 # one from a site's mkdocs.yml to the base config, is the same in both
-# places.  The workflow_dispatch trigger is what lets bin/rebuild-all
+# places.  The workflow_dispatch trigger is what lets bin/github-rebuild
 # rebuild the site.
 
 name: Build and deploy a site

@@ -1,0 +1,59 @@
+#!/usr/bin/env perl
+use v5.36;
+
+# Builds every site listed in sites.txt, or those named, from the checkouts
+# beside this one, and writes each built site to build/NAME.tar, so that a
+# change to imprint can be tried on every site before it is pushed.
+#
+#   bin/local-rebuild               # every site in sites.txt
+#   bin/local-rebuild rjbs/gizmo    # just these
+#
+# A site rjbs/foo is taken to be checked out at ../foo, with its mkdocs.yml
+# in doc/web, where every site's workflow says it is.  Each is built with
+# bin/build-site, in Docker, from whatever is checked out, changes and all,
+# in both the site and imprint.  The tar holds what the site's Pages
+# artifact would: the contents of its site/ directory.
+
+use FindBin qw($Bin);
+
+my $IMPRINT  = "$Bin/..";
+my $BUILD    = "$IMPRINT/build";
+my $SITE_DIR = 'doc/web';
+
+sub sites_from_file () {
+  open my $fh, '<', "$IMPRINT/sites.txt" or die "can't read sites.txt: $!";
+  return grep { length && !/^#/ } map { s/\s+\z//r } <$fh>;
+}
+
+sub build_one ($site) {
+  my $name = $site =~ s{\A.*/}{}r;
+  my $dir  = "$IMPRINT/../$name/$SITE_DIR";
+
+  unless (-e "$dir/mkdocs.yml") {
+    warn "no mkdocs.yml in $dir\n";
+    return;
+  }
+
+  say "building $site";
+  system("$Bin/build-site", $dir) == 0 or return;
+
+  my $tar = "$BUILD/$name.tar";
+  system('tar', '-cf', $tar, '-C', "$dir/site", '.') == 0 or return;
+
+  return $tar;
+}
+
+my @sites = @ARGV ? @ARGV : sites_from_file();
+die "no sites to rebuild\n" unless @sites;
+
+-d $BUILD or mkdir $BUILD or die "can't make $BUILD: $!";
+
+my %tar = map {; $_ => build_one($_) } @sites;
+
+say "";
+for my $site (@sites) {
+  printf "%-24s %-9s %s\n", $site,
+    ($tar{$site} ? ('ok', "build/" . ($tar{$site} =~ s{\A.*/}{}r)) : 'FAILED');
+}
+
+exit((grep { !$tar{$_} } @sites) ? 1 : 0);

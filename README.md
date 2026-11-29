@@ -17,6 +17,8 @@ What is here:
 - `.github/workflows/site.yml` is the workflow that builds and deploys a
   site, called by the site's own workflow.
 - `bin/github-rebuild` rebuilds the sites listed in `sites.txt` on GitHub.
+- `bin/local-rebuild` builds the same sites from the checkouts beside this
+  one, writing each to `build/NAME.tar`.
 - `requirements.txt` gives the version of Zensical, for every site, in CI
   and in Docker.
 - `STYLE.md` is how the sites are written.  Each site's project imports it
@@ -72,7 +74,8 @@ The sites build from imprint's `main`, so a change here reaches each site
 the next time it builds.  A change that could break one is made in one
 sitting:
 
-1. Try it on a site or two locally, with their `build.sh`.
+1. Try it on a site or two locally, with their `build.sh`, or on all of
+   them with `bin/local-rebuild`.
 2. Push it to `main`.
 3. Run `bin/github-rebuild`, which rebuilds every site and waits for each.
 4. If a site fails, fix it or revert the change before stopping.  A failed

@@ -44,7 +44,12 @@ INHERIT: ../../../semiotic-imprint/config/base.yml
 ```
 
 and gives `site_name`, `site_description`, `site_url`, `theme.palette`, and
-`nav`, and anything else of its own, like a logo.  Its `docs/extra.css`
+`nav`, and anything else of its own, like a logo.  The palette has three
+entries, each giving the site's color: one for `(prefers-color-scheme)`,
+with no scheme, which follows the reader's system and comes first so that
+it is the default, then one each for light and dark.  The toggle cycles
+through them, so a reader who picks light or dark can get back to following
+the system.  Copy the palette from a site that has one.  Its `docs/extra.css`
 holds its own style rules, and must exist even if it has none.  Its
 `build.sh` is:
 

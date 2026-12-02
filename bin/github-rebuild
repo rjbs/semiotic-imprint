@@ -48,13 +48,18 @@ sub sites_from_file () {
 
 # A dispatched run doesn't say what its id is, so the run is found as the
 # newest one made by workflow_dispatch since just before it was asked for.
+#
+# GitHub's listing of runs filtered by event, which is what gh's --event
+# asks for, lags by minutes: a dispatched run is in the unfiltered listing
+# within seconds, but not in the filtered one.  So the unfiltered listing is
+# read, and filtered here.
 sub find_run ($site, $since) {
   for (1 .. 30) {
     my $out = run_gh(
-      'run', 'list', '-R', $site, '--workflow', $WORKFLOW,
-      '--event', 'workflow_dispatch', '--limit', '1',
-      '--json', 'databaseId,createdAt',
-      '--jq', '.[] | "\(.databaseId) \(.createdAt)"',
+      'run', 'list', '-R', $site, '--workflow', $WORKFLOW, '--limit', '10',
+      '--json', 'databaseId,createdAt,event',
+      '--jq', '[.[] | select(.event == "workflow_dispatch")][0]'
+            . ' | select(.) | "\(.databaseId) \(.createdAt)"',
     );
     my ($id, $created) = split /\s+/, $out;
     return $id if $id && $created ge $since;

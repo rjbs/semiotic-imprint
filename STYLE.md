@@ -20,7 +20,7 @@ reader is, is in that project's CLAUDE.md.
 
 ## What the sections are called
 
-A site has up to three kinds of section, and each is called the same thing
+A site has up to four kinds of section, and each is called the same thing
 on every site, in its nav, its home page, its README, and its code:
 
 - The **manual** is prose that says what the software is and how to use
@@ -28,13 +28,20 @@ on every site, in its nav, its home page, its README, and its code:
 - The **API reference** is made from the doc comments of the project's
   public declarations, and says how to use its libraries.  A project with
   libraries in more than one language has one for each, called the "Go API
-  reference", the "Swift API reference", and so on.  Its pages are under
-  `reference/`, or `reference/go/` and the like when there are several.
+  reference", the "Swift API reference", and so on.
+- The **protocol** specifies what the software says on the wire, like the
+  JMAP object types and methods a server defines, for whoever writes the
+  other end.
 - The **learning material** teaches a language by way of the project, and
   is called by its own name, like "NerfLearning" or "Learning Go from
   Gizmo", never just "Learning".
 
 An API reference is never called a "manual", nor a manual a "reference".
+
+A section's pages are in a directory named for it: `manual/`,
+`reference/`, `protocol/`, and `learning/`.  Several API references are in
+`reference/go/`, `reference/swift/`, and the like.  A section of one page
+is that page, named for it, like `manual.md`.
 
 ## Titles and headings
 

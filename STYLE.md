@@ -1,7 +1,7 @@
 # Writing for the Semiotic Systems sites
 
 These rules hold for everything written for a Semiotic Systems site: its
-pages, the doc comments its reference is made from, and the READMEs and
+pages, the doc comments its API reference is made from, and the READMEs and
 other documents it publishes.  Each site's project imports this file into
 its CLAUDE.md, so it is read in every session there, and is kept short for
 that reason.  What is particular to one project, like who a booklet's
@@ -17,6 +17,24 @@ reader is, is in that project's CLAUDE.md.
   like `../jiggle`, a repository URL.
 - Write straight quotes, and never type curly ones.  The sites curl them as
   they are built, but not in code, where they must stay straight.
+
+## What the sections are called
+
+A site has up to three kinds of section, and each is called the same thing
+on every site, in its nav, its home page, its README, and its code:
+
+- The **manual** is prose that says what the software is and how to use
+  it.  It is written by hand.
+- The **API reference** is made from the doc comments of the project's
+  public declarations, and says how to use its libraries.  A project with
+  libraries in more than one language has one for each, called the "Go API
+  reference", the "Swift API reference", and so on.  Its pages are under
+  `reference/`, or `reference/go/` and the like when there are several.
+- The **learning material** teaches a language by way of the project, and
+  is called by its own name, like "NerfLearning" or "Learning Go from
+  Gizmo", never just "Learning".
+
+An API reference is never called a "manual", nor a manual a "reference".
 
 ## Titles and headings
 
@@ -42,8 +60,9 @@ committing a change to a page.
 
 ## Doc comments
 
-A site's reference is made from the doc comments of its project's public
-declarations, so these are published prose, and follow the rules above.
+A site's API reference is made from the doc comments of its project's
+public declarations, so these are published prose, and follow the rules
+above.
 
 - A doc comment carries no signature, like "-- claude".
 - A doc comment names another declaration as a link, in the language's own

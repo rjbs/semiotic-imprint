@@ -28,11 +28,11 @@
   color: inherit;
 }
 
-/* For a generated manual's index of names.  Material lets code break
+/* For a generated API reference's index of names.  Material lets code break
    anywhere, so that it never overflows, and in the index's tables the
    summaries squeeze the column of names until they break mid-word.  The
    longest names are short enough to keep whole. */
-.manual-index td:first-child code {
+.reference-index td:first-child code {
   white-space: nowrap;
   word-break: normal;
 }
